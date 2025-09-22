@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agentic AI Student Assistant</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 
@@ -92,8 +92,7 @@
                     <div class="card chat-card">
                         <h3><i class="fas fa-comments"></i> Query Your Document</h3>
                         <div class="chat-container" id="policyChatContainer">
-                            <div class="chat-message ai">Hello! Upload a policy PDF and I'll answer your questions about
-                                it.</div>
+                            <div class="chat-message ai">Hello! Upload a policy PDF and I'll answer your questions about it.</div>
                         </div>
                         <div class="input-group">
                             <input type="text" id="policyQuery" placeholder="e.g., what is the late submission policy?">
@@ -108,8 +107,7 @@
                     <div class="card">
                         <h3><i class="fa-solid fa-list-check"></i> Manage Tasks</h3>
                         <div class="task-actions">
-                            <button id="autoTaskBtn" class="btn secondary"><i
-                                    class="fa-solid fa-wand-magic-sparkles"></i> Auto-Populate from Syllabus</button>
+                            <button id="autoTaskBtn" class="btn secondary"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Populate from Syllabus</button>
                         </div>
                         <form id="task-form">
                             <div class="input-group">
@@ -130,8 +128,7 @@
                     <div class="card">
                         <h3><i class="fas fa-calendar-week"></i> Generated Schedule</h3>
                         <div class="task-actions">
-                            <button id="generateScheduleBtn" class="btn"><i class="fas fa-magic"></i> Generate Smart
-                                Schedule</button>
+                            <button id="generateScheduleBtn" class="btn"><i class="fas fa-magic"></i> Generate Smart Schedule</button>
                         </div>
                         <div class="schedule-grid" id="scheduleGrid">
                         </div>
@@ -146,12 +143,10 @@
                         {% if not is_logged_in %}
                         <div class="alert info">
                             Please log in with Google to enable the Email and Calendar features.
-                            <a href="/login"><button class="btn" style="margin-top: 10px;"><i
-                                        class="fa-brands fa-google"></i> Login with Google</button></a>
+                            <a href="/login"><button class="btn" style="margin-top: 10px;"><i class="fa-brands fa-google"></i> Login with Google</button></a>
                         </div>
                         {% else %}
-                        <div class="alert success">Logged in! You can now send emails and sync your calendar. <a
-                                href="/logout" style="color: #166534; text-decoration: underline;">Logout</a></div>
+                        <div class="alert success">Logged in! You can now send emails and sync your calendar. <a href="/logout" style="color: #166534; text-decoration: underline;">Logout</a></div>
                         <form id="email-form">
                             <div class="input-group vertical">
                                 <label for="emailTo">Recipient's Email:</label>
@@ -165,8 +160,7 @@
                                 <label for="emailBody">Body:</label>
                                 <textarea id="emailBody" rows="5" placeholder="Draft your message..."></textarea>
                             </div>
-                            <button class="btn" type="submit"><i class="fas fa-paper-plane"></i> Send Email via
-                                Gmail</button>
+                            <button class="btn" type="submit"><i class="fas fa-paper-plane"></i> Send Email via Gmail</button>
                         </form>
                         {% endif %}
                     </div>
@@ -185,8 +179,7 @@
                                     <option value="extension">Assignment Extension</option>
                                     <option value="absence">Absence Request</option>
                                 </select>
-                                <button id="generateFormBtn" class="btn secondary"><i class="fas fa-file-alt"></i>
-                                    Generate Form</button>
+                                <button id="generateFormBtn" class="btn secondary"><i class="fas fa-file-alt"></i> Generate Form</button>
                             </div>
                         </div>
                         <div id="form-output" class="hidden">
@@ -204,26 +197,24 @@
         <div class="spinner"></div>
     </div>
 
-    <script src="{{ url_for('static', filename='js/script.js') }}?v=3"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    
+    <!-- Ensure spinner is hidden on page load -->
     <script>
-        // Ensure spinner is hidden on page load
         document.addEventListener('DOMContentLoaded', function () {
             const spinner = document.getElementById('spinner');
             if (spinner) {
                 spinner.classList.add('hidden');
-                spinner.style.display = 'none'; // Double protection
-                console.log('Spinner hidden on page load');
+                spinner.style.display = 'none';
             }
         });
-
-        // Also hide after a short delay as backup
+        
         setTimeout(function () {
             const spinner = document.getElementById('spinner');
             if (spinner && !spinner.classList.contains('hidden')) {
                 spinner.classList.add('hidden');
                 spinner.style.display = 'none';
-                console.log('Backup spinner hide executed');
             }
         }, 500);
     </script>

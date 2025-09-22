@@ -20,12 +20,12 @@ from PyPDF2 import PdfReader
 
 # --- CONFIGURATION ---
 app = Flask(__name__)
-app.secret_key = 'your_super_secret_key' # Replace with a real secret key
+app.secret_key = 'your_super_secret_key_change_this_in_production'
 app.config['UPLOAD_FOLDER'] = 'uploads'
-os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1" # For local development only
+os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1"  # For local development only
 
-# !!! IMPORTANT: PASTE YOUR GEMINI API KEY HERE !!!
-GEMINI_API_KEY = "AIzaSyDsyU-9txS2AA9DuQVxjyFDsVvMIsKzpco"
+# Gemini API Key
+GEMINI_API_KEY = "Sample"
 
 # Ensure the upload folder exists
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
@@ -47,16 +47,18 @@ def get_credentials():
             creds.refresh(Request())
             session['credentials'] = base64.b64encode(pickle.dumps(creds_to_dict(creds))).decode('utf-8')
         else:
-            return None # Not logged in
+            return None
     return creds
 
 def creds_to_dict(creds):
-    return {'token': creds.token,
-            'refresh_token': creds.refresh_token,
-            'token_uri': creds.token_uri,
-            'client_id': creds.client_id,
-            'client_secret': creds.client_secret,
-            'scopes': creds.scopes}
+    return {
+        'token': creds.token,
+        'refresh_token': creds.refresh_token,
+        'token_uri': creds.token_uri,
+        'client_id': creds.client_id,
+        'client_secret': creds.client_secret,
+        'scopes': creds.scopes
+    }
 
 # --- LANGCHAIN & AI HELPERS ---
 
@@ -148,7 +150,7 @@ def upload_policy():
             # Process PDF and create vector store
             raw_text = get_pdf_text(filepath)
             app.vector_store = create_vector_store(raw_text)
-            session['policy_text'] = raw_text # Store text for task extraction
+            session['policy_text'] = raw_text
             
             return jsonify({'success': True, 'filename': filename}), 200
         except Exception as e:
@@ -177,11 +179,9 @@ def extract_tasks():
         return jsonify({'tasks': []})
 
     text = session.get('policy_text', '').lower()
-    # Simple heuristic-based extraction
     import re
     tasks = []
-    # Regex to find keywords followed by dates (very basic)
-    # This can be significantly improved with more advanced NLP
+    # Basic pattern matching for task extraction
     pattern = r'(assignment|exam|project|quiz|due)[\s\w,]*?(on|by|date)[\s:]*([\w\s,]+\d{1,2}(st|nd|rd|th)?(,\s*\d{4})?)'
     
     for match in re.finditer(pattern, text):
@@ -192,9 +192,7 @@ def extract_tasks():
     
     # Remove duplicates
     unique_tasks = [dict(t) for t in {tuple(d.items()) for d in tasks}]
-    
     return jsonify({'tasks': unique_tasks})
-
 
 @app.route('/send_email', methods=['POST'])
 def send_email():
@@ -217,7 +215,7 @@ def send_email():
         message['subject'] = subject
         create_message = {'raw': base64.urlsafe_b64encode(message.as_bytes()).decode()}
         
-        send_message = (service.users().messages().send(userId="me", body=create_message).execute())
+        send_message = service.users().messages().send(userId="me", body=create_message).execute()
         return jsonify({'success': True, 'messageId': send_message['id']})
     except HttpError as error:
         return jsonify({'error': f'An error occurred: {error}'}), 500
@@ -236,13 +234,11 @@ def sync_calendar():
         service = build('calendar', 'v3', credentials=creds)
         events_created = 0
         for task in tasks:
-            # Basic date parsing - needs improvement for real-world use
             import datetime
             try:
-                # Assuming date format like "2025-09-27"
                 event_date = datetime.datetime.strptime(task['dueDate'], '%Y-%m-%d').date()
             except ValueError:
-                continue # Skip tasks with unparsable dates
+                continue
             
             event = {
                 'summary': task['name'],
@@ -258,8 +254,8 @@ def sync_calendar():
                 'reminders': {
                     'useDefault': False,
                     'overrides': [
-                        {'method': 'popup', 'minutes': 24 * 60}, # 1 day before
-                        {'method': 'popup', 'minutes': 60},      # 1 hour before
+                        {'method': 'popup', 'minutes': 24 * 60},
+                        {'method': 'popup', 'minutes': 60},
                     ],
                 },
             }
@@ -270,60 +266,5 @@ def sync_calendar():
     except HttpError as error:
         return jsonify({'error': f'An error occurred: {error}'}), 500
 
-import logging
-logging.basicConfig(level=logging.DEBUG)
-
-@app.errorhandler(500)
-def internal_error(error):
-    return f"Internal error: {error}", 500
-
-@app.errorhandler(404)
-def not_found(error):
-    return f"Not found: {error}", 404
-
-@app.route('/test')
-def test():
-    return "Flask is working!"
-
-@app.route('/debug-static')
-def debug_static():
-    import os
-    static_path = os.path.join(app.root_path, 'static')
-    files = []
-    for root, dirs, filenames in os.walk(static_path):
-        for filename in filenames:
-            files.append(os.path.join(root, filename))
-    return f"Static path: {static_path}<br>Files found: <br>" + "<br>".join(files)
-
-@app.route('/test-static')
-def test_static():
-    return """
-    <html>
-    <head>
-        <link rel="stylesheet" href="/static/css/style.css">
-    </head>
-    <body>
-        <h1>Static File Test</h1>
-        <script src="/static/js/script.js"></script>
-        <script>console.log('JavaScript loaded successfully!');</script>
-    </body>
-    </html>
-    """
-
-@app.route('/test-simple')
-def test_simple():
-    return '''
-    <!DOCTYPE html>
-    <html>
-    <head><title>Simple Test</title></head>
-    <body>
-        <h1>Simple Test - No JavaScript</h1>
-        <p>If you can see this, Flask is working fine.</p>
-    </body>
-    </html>
-    '''
-
 if __name__ == '__main__':
-    print("Starting Flask app...")
-    print(f"Gemini API Key loaded: {'Yes' if GEMINI_API_KEY != 'SAMPLE' else 'No'}")
     app.run(debug=True, host='127.0.0.1', port=5000)
