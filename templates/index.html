@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic AI Student Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fa-solid fa-robot"></i> Agentic AI Student Assistant</h1>
+            <p>Your Personal, Policy-Aware Academic Copilot</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab active" data-tab="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
+            <button class="tab" data-tab="policy"><i class="fas fa-file-alt"></i> Policy Agent</button>
+            <button class="tab" data-tab="planner"><i class="fas fa-calendar-alt"></i> Smart Planner</button>
+            <button class="tab" data-tab="actions"><i class="fas fa-tasks"></i> Action Center</button>
+        </nav>
+
+        <main>
+            <div id="dashboard" class="tab-content active">
+                <div id="data-upload-section" class="card-upload">
+                    <h3><i class="fas fa-database"></i> Upload Student Performance Dataset</h3>
+                    <p>To begin, please upload the `Students Performance Dataset.csv` file.</p>
+                    <input type="file" id="csvFileInput" accept=".csv">
+                </div>
+
+                <div id="main-dashboard" class="hidden">
+                    <div class="main-grid">
+                        <div class="card">
+                            <h3><i class="fas fa-user"></i> Student Profile</h3>
+                            <div class="input-group">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <select id="studentSelect">
+                                    <option value="">Select a student...</option>
+                                </select>
+                            </div>
+                            <div id="profileInfo" class="profile-info-container">
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3><i class="fas fa-chart-line"></i> Performance Analytics</h3>
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-value" id="finalScore">--</div>
+                                    <div class="stat-label">Final Score</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="finalGrade">--</div>
+                                    <div class="stat-label">Final Grade</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="studyHours">--</div>
+                                    <div class="stat-label">Weekly Study Hours</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="attendanceRate">--</div>
+                                    <div class="stat-label">Attendance %</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3><i class="fas fa-lightbulb"></i> AI Insights</h3>
+                            <div id="aiInsights">
+                                <div class="alert info">Select a student to view personalized insights.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="policy" class="tab-content hidden">
+                <div class="policy-grid">
+                    <div class="card">
+                        <h3><i class="fas fa-cloud-upload-alt"></i> Upload Syllabus / Policy PDF</h3>
+                        <div class="upload-zone" id="policy-upload-zone">
+                            <i class="fas fa-file-pdf"></i>
+                            <h4>Click or drop PDF here</h4>
+                            <p id="policy-file-name">Syllabus, handbooks, etc.</p>
+                        </div>
+                        <input type="file" id="policyFileInput" accept=".pdf" class="hidden">
+                        <div id="policy-status"></div>
+                    </div>
+                    <div class="card chat-card">
+                        <h3><i class="fas fa-comments"></i> Query Your Document</h3>
+                        <div class="chat-container" id="policyChatContainer">
+                            <div class="chat-message ai">Hello! Upload a policy PDF and I'll answer your questions about
+                                it.</div>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="policyQuery" placeholder="e.g., what is the late submission policy?">
+                            <button id="askPolicyBtn" class="btn"><i class="fas fa-paper-plane"></i> Ask</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="planner" class="tab-content hidden">
+                <div class="planner-grid">
+                    <div class="card">
+                        <h3><i class="fa-solid fa-list-check"></i> Manage Tasks</h3>
+                        <div class="task-actions">
+                            <button id="autoTaskBtn" class="btn secondary"><i
+                                    class="fa-solid fa-wand-magic-sparkles"></i> Auto-Populate from Syllabus</button>
+                        </div>
+                        <form id="task-form">
+                            <div class="input-group">
+                                <input type="text" id="assignmentName" placeholder="Assignment/Task Name" required>
+                                <input type="date" id="dueDate" required>
+                                <select id="priority">
+                                    <option value="high">High Priority</option>
+                                    <option value="medium" selected>Medium Priority</option>
+                                    <option value="low">Low Priority</option>
+                                </select>
+                                <button type="submit" class="btn"><i class="fas fa-plus"></i> Add</button>
+                            </div>
+                        </form>
+                        <div id="taskList">
+                            <p>No tasks yet. Add one manually or auto-populate from a syllabus.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3><i class="fas fa-calendar-week"></i> Generated Schedule</h3>
+                        <div class="task-actions">
+                            <button id="generateScheduleBtn" class="btn"><i class="fas fa-magic"></i> Generate Smart
+                                Schedule</button>
+                        </div>
+                        <div class="schedule-grid" id="scheduleGrid">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="actions" class="tab-content hidden">
+                <div class="actions-grid">
+                    <div class="card">
+                        <h3><i class="fas fa-envelope"></i> Email Assistant</h3>
+                        {% if not is_logged_in %}
+                        <div class="alert info">
+                            Please log in with Google to enable the Email and Calendar features.
+                            <a href="/login"><button class="btn" style="margin-top: 10px;"><i
+                                        class="fa-brands fa-google"></i> Login with Google</button></a>
+                        </div>
+                        {% else %}
+                        <div class="alert success">Logged in! You can now send emails and sync your calendar. <a
+                                href="/logout" style="color: #166534; text-decoration: underline;">Logout</a></div>
+                        <form id="email-form">
+                            <div class="input-group vertical">
+                                <label for="emailTo">Recipient's Email:</label>
+                                <input type="email" id="emailTo" placeholder="professor@university.edu" required>
+                            </div>
+                            <div class="input-group vertical">
+                                <label for="emailSubject">Subject:</label>
+                                <input type="text" id="emailSubject" placeholder="Question about Assignment 3" required>
+                            </div>
+                            <div class="input-group vertical">
+                                <label for="emailBody">Body:</label>
+                                <textarea id="emailBody" rows="5" placeholder="Draft your message..."></textarea>
+                            </div>
+                            <button class="btn" type="submit"><i class="fas fa-paper-plane"></i> Send Email via
+                                Gmail</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    <div class="card">
+                        <h3><i class="fas fa-sync"></i> Calendar Sync & Forms</h3>
+                        {% if is_logged_in %}
+                        <div class="action-item">
+                            <p>Sync your generated schedule to your primary Google Calendar.</p>
+                            <button id="syncCalendarBtn" class="btn"><i class="fas fa-sync"></i> Sync Schedule</button>
+                        </div>
+                        {% endif %}
+                        <div class="action-item">
+                            <p>Generate a pre-filled form for common academic requests.</p>
+                            <div class="input-group">
+                                <select id="formType">
+                                    <option value="extension">Assignment Extension</option>
+                                    <option value="absence">Absence Request</option>
+                                </select>
+                                <button id="generateFormBtn" class="btn secondary"><i class="fas fa-file-alt"></i>
+                                    Generate Form</button>
+                            </div>
+                        </div>
+                        <div id="form-output" class="hidden">
+                            <h4>Generated Form Text:</h4>
+                            <textarea id="form-text-area" rows="8" readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="spinner" class="spinner-overlay hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+
+</body>
+
+</html>
