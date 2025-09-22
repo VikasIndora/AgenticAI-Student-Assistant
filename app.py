@@ -25,7 +25,7 @@ app.config['UPLOAD_FOLDER'] = 'uploads'
 os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1" # For local development only
 
 # !!! IMPORTANT: PASTE YOUR GEMINI API KEY HERE !!!
-GEMINI_API_KEY = "AIzaSyDsyU-9txS2AA9DuQVxjyFDsVvMIsKzpco"
+GEMINI_API_KEY = "SAMPLE"
 
 # Ensure the upload folder exists
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
