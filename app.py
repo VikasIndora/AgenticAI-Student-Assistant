@@ -25,7 +25,7 @@ app.config['UPLOAD_FOLDER'] = 'uploads'
 os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1" # For local development only
 
 # !!! IMPORTANT: PASTE YOUR GEMINI API KEY HERE !!!
-GEMINI_API_KEY = "SAMPLE"
+GEMINI_API_KEY = "AIzaSyDsyU-9txS2AA9DuQVxjyFDsVvMIsKzpco"
 
 # Ensure the upload folder exists
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
@@ -270,5 +270,60 @@ def sync_calendar():
     except HttpError as error:
         return jsonify({'error': f'An error occurred: {error}'}), 500
 
+import logging
+logging.basicConfig(level=logging.DEBUG)
+
+@app.errorhandler(500)
+def internal_error(error):
+    return f"Internal error: {error}", 500
+
+@app.errorhandler(404)
+def not_found(error):
+    return f"Not found: {error}", 404
+
+@app.route('/test')
+def test():
+    return "Flask is working!"
+
+@app.route('/debug-static')
+def debug_static():
+    import os
+    static_path = os.path.join(app.root_path, 'static')
+    files = []
+    for root, dirs, filenames in os.walk(static_path):
+        for filename in filenames:
+            files.append(os.path.join(root, filename))
+    return f"Static path: {static_path}<br>Files found: <br>" + "<br>".join(files)
+
+@app.route('/test-static')
+def test_static():
+    return """
+    <html>
+    <head>
+        <link rel="stylesheet" href="/static/css/style.css">
+    </head>
+    <body>
+        <h1>Static File Test</h1>
+        <script src="/static/js/script.js"></script>
+        <script>console.log('JavaScript loaded successfully!');</script>
+    </body>
+    </html>
+    """
+
+@app.route('/test-simple')
+def test_simple():
+    return '''
+    <!DOCTYPE html>
+    <html>
+    <head><title>Simple Test</title></head>
+    <body>
+        <h1>Simple Test - No JavaScript</h1>
+        <p>If you can see this, Flask is working fine.</p>
+    </body>
+    </html>
+    '''
+
 if __name__ == '__main__':
-    app.run(debug=True)
+    print("Starting Flask app...")
+    print(f"Gemini API Key loaded: {'Yes' if GEMINI_API_KEY != 'SAMPLE' else 'No'}")
+    app.run(debug=True, host='127.0.0.1', port=5000)
